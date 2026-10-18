@@ -2,150 +2,143 @@
 
 ## Project Overview
 
-The **Chess Game** is an individual Software Engineering project developed as part of the Fall 2026 course. The purpose of this project is to develop a chess application that allows players to play chess through a user-friendly interface while following the standard rules of chess.
+The **Chess Game** is an individual Software Engineering project developed as part of the Fall 2026 course. The purpose of this project is to develop a desktop chess application that allows players to play chess through a user-friendly interface while strictly adhering to standard chess rules.
 
-The project focuses on implementing chess gameplay, validating moves, managing turns, detecting game-ending conditions, and providing a clear interface for players. A Human vs Computer mode may also be included to allow players to practise against a computer opponent, depending on the finalized project scope.
+The project emphasizes software engineering principles: modular architecture, separation of concerns (Model-View-Controller pattern), comprehensive automated testing, and incremental delivery.
 
-## Project Objectives
+---
 
-- Develop a functional chess game based on standard chess rules.
-- Provide a clear and interactive chessboard interface.
-- Implement legal piece movements and turn management.
-- Prevent illegal moves and moves that leave a player's king in check.
-- Detect check, checkmate, and stalemate.
-- Support special chess moves, including castling, en passant, and pawn promotion.
-- Provide options to restart a match and start a new game.
-- Test the application to verify its correctness and reliability.
-- Apply Software Engineering principles throughout development.
+## Prototype Milestone Checklist
 
-## Planned Features
+- [x] Python virtual environment and dependencies set up
+- [x] Desktop window opens and closes cleanly
+- [x] 8×8 chessboard displays correctly
+- [x] All 32 pieces appear in the correct starting positions
+- [x] Mouse selection works
+- [x] A legal move updates the board
+- [x] README includes actual setup instructions
 
-The following features are planned for the project. Their implementation status will be updated as development progresses.
+---
 
-- [ ] Display a standard 8×8 chessboard.
-- [ ] Display recognizable White and Black chess pieces.
-- [ ] Support Human vs Human gameplay.
-- [ ] Validate piece movements according to chess rules.
-- [ ] Manage turns correctly.
-- [ ] Detect check, checkmate, and stalemate.
-- [ ] Handle castling, en passant, and pawn promotion.
-- [ ] Display game results and useful messages.
-- [ ] Provide a restart or new-game option.
-- [ ] Implement a Human vs Computer mode, if included in the approved scope.
-- [ ] Add automated tests for important chess rules.
+## Planned Features & Progress
+
+- [x] Display a standard 8×8 chessboard with rank/file coordinates.
+- [x] Display recognizable vector-rendered White and Black chess pieces.
+- [x] Support Human vs Human gameplay (local pass-and-play).
+- [x] Validate piece movements according to chess rules via `python-chess`.
+- [x] Manage turns correctly (White first, alternating turns).
+- [x] Highlight selected square, legal move hints (dots for moves, rings for captures), and last move.
+- [x] Detect check, checkmate, stalemate, and draw conditions.
+- [x] Display real-time game status and turn indicators.
+- [x] Provide a Restart / New Game button and keyboard shortcut.
+- [ ] Interactive pawn promotion piece selection dialog (Stage 3).
+- [ ] Human vs Computer mode (Stage 4).
+- [x] Automated test suite verifying rules and game states with `pytest`.
+
+---
 
 ## Technologies Used
 
-The final technologies will be documented after the implementation approach is confirmed.
-
-- **Programming Language:** To be finalized
-- **Framework / Game Engine:** To be finalized
-- **Development Environment:** To be finalized
+- **Programming Language:** Python 3 (Python 3.10 through 3.14+)
+- **Desktop Graphical Interface:** [Pygame Community Edition (`pygame-ce`)](https://pyga.me/)
+- **Chess Rules Engine:** [`python-chess`](https://python-chess.readthedocs.io/)
+- **Testing Framework:** [`pytest`](https://docs.pytest.org/)
 - **Version Control:** Git and GitHub
-- **Testing Tools:** To be finalized
 
-## Project Scope
-
-### Included in the Initial Scope
-
-- Local chess gameplay.
-- Chessboard and piece interaction.
-- Legal-move validation.
-- Turn management.
-- Game-ending condition detection.
-- Basic game interface and restart functionality.
-- Testing and project documentation.
-
-### Outside the Initial Scope
-
-The following features are considered optional or out of scope unless required by the instructor:
-
-- Online multiplayer.
-- User accounts and authentication.
-- Online leaderboards and tournaments.
-- Chess clocks and timed matches.
-- Advanced AI difficulty levels.
-- Cloud-based game storage.
+---
 
 ## Project Structure
 
-The repository structure will be updated as the implementation develops. A possible structure is:
-
 ```text
-Chess-Game/
-├── README.md
-├── src/              # Application source code
-├── tests/             # Automated tests
-├── docs/              # Requirements and project documentation
-└── assets/            # Chess pieces and other resources
+Chess-Game-SE-Project/
+├── README.md               # Project documentation and setup guide
+├── requirements.txt         # Pinned dependencies
+├── .gitignore               # Excludes .venv, __pycache__, and temporary files
+├── src/
+│   ├── __init__.py          # Package initializer
+│   ├── main.py              # Application entry point and event loop
+│   ├── game.py              # ChessGame controller & rules logic (headless & testable)
+│   ├── board_renderer.py    # Pygame rendering (board, pieces, highlights, UI panel)
+│   └── assets/
+│       └── pieces/          # 12 high-resolution Staunton piece PNG assets
+├── tests/
+│   ├── __init__.py
+│   └── test_chess_rules.py  # Automated pytest suite for moves, check, checkmate, resets
+└── docs/                    # Course deliverables (D1, D2, requirements, architecture)
 ```
 
-The actual structure may differ depending on the selected programming language and framework.
+---
 
 ## Getting Started
 
-Installation and execution instructions will be added once the programming language, framework, and application structure have been finalized.
-
 ### Prerequisites
 
-Install the development tools and dependencies required by the selected technology.
+- Python 3.10 or newer (tested and verified on Python 3.14).
+- Pip package manager.
 
 ### Installation
 
-1. Clone the repository:
+1. **Clone the repository:**
 
    ```bash
-   git clone <YOUR-GITHUB-REPOSITORY-URL>
+   git clone https://github.com/ahmad-pervaiz/Chess-Game-SE-Project.git
    ```
 
-2. Navigate to the project directory:
+2. **Navigate into the project directory:**
 
    ```bash
-   cd Chess-Game
+   cd "Chess-Game SE Project"
    ```
 
-3. Install the required dependencies according to the project's technology.
+3. **Create and activate a virtual environment:**
 
-4. Run the application using the instructions that will be provided after implementation.
+   On Linux / macOS:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
 
-## Testing
+   On Windows:
+   ```cmd
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
 
-Testing will focus on verifying the correctness of the game and its compliance with chess rules.
+4. **Install dependencies:**
 
-Planned test cases include:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-- Correct initial board setup.
-- Legal and illegal piece movements.
-- Correct turn order.
-- King safety and check detection.
-- Checkmate and stalemate detection.
-- Special chess moves.
-- Restarting a game and starting a new match.
-- Correct game-ending behavior.
+---
 
-## Development Approach
+## Running the Application
 
-This is an individual project. I will manage the requirements, design, implementation, testing, and documentation independently.
+To launch the desktop chess game:
 
-I will break the development process into manageable tasks, prioritize essential functionality, and test features as they are implemented. If I encounter difficulties that I cannot resolve independently, I will seek guidance from other groups and the Teaching Assistant (TA).
+```bash
+python -m src.main
+```
 
-Git and GitHub will be used to maintain version history and track project progress.
+### Controls
 
-## Project Documentation
+- **Left Mouse Click:** Select a piece, choose a destination square, or click "New Game".
+- **Escape (`Esc`):** Deselect the currently selected piece.
+- **R Key (`r`):** Instantly restart the match from the starting position.
 
-The project documentation may include:
+---
 
-- **D1 – Individual Working Agreement**
-- **D2 – Requirements Elicitation**
-- System design and UML diagrams, if required.
-- Test cases and test results.
-- User manual and installation instructions, if required.
+## Running Automated Tests
 
-## Current Status
+Run the full automated test suite with `pytest`:
 
-**Status:** Requirements and planning phase.
+```bash
+pytest tests/ -v
+```
 
-The project requirements are being defined, and the technical implementation approach will be finalized before development begins. Features will be marked as completed only after implementation and testing.
+All 7 core rule and interaction tests run headlessly in under 0.2 seconds.
+
+---
 
 ## Author
 
@@ -153,8 +146,3 @@ The project requirements are being defined, and the technical implementation app
 Software Engineering Student  
 **Course:** Software Engineering — Fall 2026  
 **Project:** Chess Game (Individual Project)
-
-## License
-
-This project is developed for academic purposes as part of a Software Engineering course. A formal license can be added if the project is distributed publicly.
-
