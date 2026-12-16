@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ChessGame
+Comment=Offline desktop chess
+Exec="@EXECUTABLE@"
+Icon=applications-games
+Categories=Game;BoardGame;
+Terminal=false

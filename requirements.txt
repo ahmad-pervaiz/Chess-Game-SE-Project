@@ -1,6 +1,5 @@
 # Chess Game Desktop Application Dependencies
 # Note: pygame-ce (Pygame Community Edition) provides the `pygame` package
 # with official support for Python 3.10 through 3.14+.
-pygame-ce>=2.5.0
-chess>=1.11.0
-pytest>=8.0.0
+pygame-ce==2.5.8
+chess==1.11.2

@@ -24,3 +24,8 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local desktop builds
+build/
+dist/
+*.spec.bak
