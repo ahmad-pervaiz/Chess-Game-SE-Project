@@ -1,0 +1,3 @@
+# Developer guide
+
+Use `.venv/bin/python -m pytest -q` after changes. `src/game.py` delegates legality and outcomes to python-chess. `src/session.py` coordinates the game and monotonic clock. `src/desktop.py` is the only module that applies UI and engine moves. `src/engine.py` works on copied boards in a worker; its replies carry session and position IDs. `src/storage.py` stores sessions transactionally and reconstructs move stacks on load. The writable database belongs in the platform user data directory, not the repository. Build the Linux bundle with `.venv/bin/python -m PyInstaller --noconfirm packaging/chessgame.spec`.
