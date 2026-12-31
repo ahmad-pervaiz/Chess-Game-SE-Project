@@ -19,9 +19,13 @@ source.main = main.py
 # Application version.
 version = 1.0
 
-# Python runtime + libraries. The `chess` package is pure-Python so it
-# builds cleanly for android with no native toolchain.
-requirements = python3,kivy==2.3.0,chess==1.11.2
+# Python runtime + libraries. Pinned versions are avoided here because
+# python-for-android ships a Kivy recipe that picks a known-good Kivy
+# release for whatever p4a version we build with; pinning to a different
+# version forces p4a to fall back to pip, which has no Android wheels.
+# The `chess` package is pure-Python so pip installs it on the device
+# with no native toolchain.
+requirements = python3,kivy,chess
 
 # Orientation locked to portrait (chess board is square, portrait is best on phones).
 orientation = portrait
