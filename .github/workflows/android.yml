@@ -12,7 +12,12 @@ permissions:
 jobs:
   build:
     name: Build APK with Buildozer
-    runs-on: ubuntu-latest
+    # Pinned to ubuntu-22.04 because the ubuntu-latest runner now provisions
+    # Ubuntu 26 with autoconf 2.72, which drops legacy libtool macros like
+    # LT_SYS_SYMBOL_USCORE that python-for-android's bundled libffi recipe
+    # still uses. 22.04 is also the image python-for-android's upstream CI
+    # tests against.
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
 
     steps:
@@ -35,7 +40,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             git zip unzip \
-            autoconf libtool pkg-config \
+            autoconf automake libtool libtool-bin pkg-config \
             zlib1g-dev libncurses-dev \
             cmake libffi-dev libssl-dev \
             build-essential ccache
@@ -59,9 +64,9 @@ jobs:
           path: |
             ~/.buildozer
             mobile/.buildozer
-          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('mobile/buildozer.spec') }}
+          key: buildozer-v3-${{ runner.os }}-${{ hashFiles('mobile/buildozer.spec') }}
           restore-keys: |
-            buildozer-v2-${{ runner.os }}-
+            buildozer-v3-${{ runner.os }}-
 
       - name: Build debug APK
         working-directory: mobile
