@@ -43,19 +43,25 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "buildozer==1.6.0" "cython==0.29.37"
+          # Buildozer 1.6.0 hard-codes build-tools;38.0.0rc2 (an unpublished
+          # RC) and fails with "Aidl not found". 1.5.0 honours the spec's
+          # android.build_tools_version and is what the python-for-android
+          # docs still recommend.
+          python -m pip install "buildozer==1.5.0" "cython==0.29.37"
 
       # Caching keeps the SDK/NDK/p4a distributions around between runs so a
       # re-run after a quick fix finishes in ~5 minutes instead of ~30.
+      # The "v2" in the key busts the cache created by the earlier
+      # Buildozer 1.6.0 attempts, which left a half-installed SDK behind.
       - name: Cache Buildozer SDK/NDK and p4a build tree
         uses: actions/cache@v4
         with:
           path: |
             ~/.buildozer
             mobile/.buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('mobile/buildozer.spec') }}
+          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('mobile/buildozer.spec') }}
           restore-keys: |
-            buildozer-${{ runner.os }}-
+            buildozer-v2-${{ runner.os }}-
 
       - name: Build debug APK
         working-directory: mobile
