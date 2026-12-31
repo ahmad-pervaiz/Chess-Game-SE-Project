@@ -36,6 +36,12 @@ android.minapi = 21
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
 
+# Pin the Android build-tools version. Buildozer 1.6.0 otherwise tries to
+# fetch build-tools;38.0.0rc2 (an unreleased RC) and the build fails with
+# "Aidl not found". 34.0.0 is a stable version that ships with aidl and
+# is compatible with android.api = 31.
+android.build_tools_version = 34.0.0
+
 # Accept the Android SDK licence automatically. Required for headless CI
 # builds (GitHub Actions) and harmless on local builds.
 android.accept_sdk_license = True
