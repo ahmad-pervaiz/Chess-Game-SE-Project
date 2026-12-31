@@ -1,0 +1,60 @@
+[app]
+
+# Human-readable name of the application shown in the launcher.
+title = Chess Game
+
+# Package identifier (used for the apk filename and Android package id).
+package.name = chessgame
+package.domain = org.pucit.chessgame
+
+# Where the Python sources live (this directory).
+source.dir = .
+
+# File extensions to include when packaging.
+source.include_exts = py,png,jpg,kv,atlas,ttf
+
+# Entry point.
+source.main = main.py
+
+# Application version.
+version = 1.0
+
+# Python runtime + libraries. The `chess` package is pure-Python so it
+# builds cleanly for android with no native toolchain.
+requirements = python3,kivy==2.3.0,chess==1.11.2
+
+# Orientation locked to portrait (chess board is square, portrait is best on phones).
+orientation = portrait
+
+# No network / sensor permissions required.
+android.permissions =
+
+# Android API targets. API 31 is the current stable target used by
+# python-for-android; min API 21 (Lollipop) covers > 99% of devices.
+android.api = 31
+android.minapi = 21
+android.ndk = 25b
+android.archs = arm64-v8a, armeabi-v7a
+
+# Accept the Android SDK licence automatically. Required for headless CI
+# builds (GitHub Actions) and harmless on local builds.
+android.accept_sdk_license = True
+
+# Disable logcat spam filter so build errors are visible.
+android.logcat_filters = *:S python:D
+
+# Fullscreen off — we want the status bar visible.
+fullscreen = 0
+
+# Presplash / icon (fall back to Kivy defaults if the user does not
+# provide these; both are optional).
+# icon.filename = %(source.dir)s/assets/icon.png
+# presplash.filename = %(source.dir)s/assets/presplash.png
+
+[buildozer]
+
+# Logging verbosity: 0 = error, 1 = info, 2 = debug.
+log_level = 2
+
+# Refuse to run as root; Buildozer is happier as a normal user.
+warn_on_root = 1

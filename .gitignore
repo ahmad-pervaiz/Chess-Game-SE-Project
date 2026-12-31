@@ -29,3 +29,9 @@ Thumbs.db
 build/
 dist/
 *.spec.bak
+
+# Android / Buildozer artefacts
+mobile/.buildozer/
+mobile/bin/
+*.apk
+*.aab

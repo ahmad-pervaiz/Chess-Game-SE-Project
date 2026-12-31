@@ -47,6 +47,22 @@ The SQLite file is at `$XDG_DATA_HOME/chessgame/chessgame.sqlite3` on Linux, or 
 
 The original `.venv/bin/pytest` launcher in this checkout points to an old directory; invoking pytest as a module avoids that stale path.
 
+## Android build (APK)
+
+An Android/Kivy variant of the game lives under [`mobile/`](mobile/). It
+reuses `python-chess` for full rule enforcement and is packaged with
+Buildozer:
+
+```bash
+cd mobile
+buildozer -v android debug
+# -> mobile/bin/chessgame-1.0-arm64-v8a_armeabi-v7a-debug.apk
+```
+
+See [mobile/README.md](mobile/README.md) for prerequisites, UI details and
+how to run the same app on desktop (`python mobile/main.py`) during
+development.
+
 ## Linux standalone build
 
 ```bash
