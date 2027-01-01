@@ -9,6 +9,7 @@ stalemate, insufficient material, fifty-move rule and threefold repetition.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from typing import List, Optional
@@ -563,6 +564,14 @@ class ChessRoot(BoxLayout):
     def _new_game(self):
         self.game.reset()
         self._refresh()
+        app = App.get_running_app()
+        if app is not None:
+            save_path = getattr(app, "_save_path", None)
+            if callable(save_path):
+                try:
+                    os.remove(save_path())
+                except OSError:
+                    pass
 
     def _undo(self):
         self.game.undo()
@@ -637,6 +646,9 @@ class ChessRoot(BoxLayout):
         GameOverPopup(title, subtitle, on_new_game=self._new_game).open()
 
 
+SAVE_FILENAME = "current_game.json"
+
+
 class ChessApp(App):
     title = "Chess"
 
@@ -645,7 +657,50 @@ class ChessApp(App):
         if not any("ANDROID_ARGUMENT" in k for k in os.environ):
             Window.size = (420, 780)
             Window.clearcolor = THEME["bg"]
-        return ChessRoot()
+        root = ChessRoot()
+        self._restore_state(root)
+        return root
+
+    def _save_path(self) -> str:
+        return os.path.join(self.user_data_dir, SAVE_FILENAME)
+
+    def _restore_state(self, root: "ChessRoot") -> None:
+        path = self._save_path()
+        if not os.path.exists(path):
+            return
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                payload = json.load(fh)
+        except (OSError, ValueError):
+            return
+        fen = payload.get("initial_fen") or chess.STARTING_FEN
+        uci_moves = payload.get("moves") or []
+        try:
+            root.game = ChessGame(fen)
+            for mv in uci_moves:
+                move = chess.Move.from_uci(mv)
+                root.game.make_move(move.from_square, move.to_square, move.promotion)
+            root.board.game = root.game
+            root._refresh()
+        except (ValueError, AssertionError):
+            # Corrupt save — start fresh rather than crashing the app.
+            root.game = ChessGame()
+            root.board.game = root.game
+
+    def on_stop(self) -> None:  # called by Kivy when the app exits
+        root = self.root
+        if root is None:
+            return
+        try:
+            os.makedirs(self.user_data_dir, exist_ok=True)
+            payload = {
+                "initial_fen": root.game.initial_fen,
+                "moves": [m.uci() for m in root.game.move_history],
+            }
+            with open(self._save_path(), "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
