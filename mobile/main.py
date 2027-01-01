@@ -197,7 +197,10 @@ class BoardWidget(Widget):
             if not piece:
                 continue
             sx, sy, c = self._square_rect(square)
-            pad = c * 0.06
+            # Slightly tighter pad on small cells so pieces fill the square
+            # better on small screens, and a looser pad on big cells so the
+            # king's crown is not clipped by tight anti-aliasing.
+            pad = max(dp(1.5), c * 0.055)
             img = Image(
                 source=piece_source(piece),
                 pos=(sx + pad, sy + pad),
@@ -205,6 +208,7 @@ class BoardWidget(Widget):
                 size_hint=(None, None),
                 fit_mode="contain",
                 mipmap=True,
+                nocache=False,
             )
             self._piece_images[square] = img
             self.add_widget(img)
