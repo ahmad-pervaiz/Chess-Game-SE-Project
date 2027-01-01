@@ -9,6 +9,15 @@ fifty-move rule, threefold repetition and insufficient material.
 The source is designed to be packaged into a real `.apk` using **Buildozer**
 and `python-for-android`.
 
+## Screenshots
+
+| Home / new game | Bishop selected on f1 |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Selected piece with legal moves](docs/screenshots/selected.png) |
+
+Captured from the Kivy app running at 420×780 on desktop (same code path
+as the packaged APK).
+
 ## Files
 
 | File              | Purpose                                                   |
