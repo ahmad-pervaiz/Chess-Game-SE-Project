@@ -97,4 +97,6 @@ If the computer opponent reports Stockfish unavailable, it will use the local fa
 
 ## License
 
-No project license has been selected. Dependency and asset licenses must be reviewed before distribution.
+Released under the MIT License — see [`LICENSE`](LICENSE). Dependency
+and piece-image asset licences still need to be reviewed before
+redistributing the piece PNGs on their own.
