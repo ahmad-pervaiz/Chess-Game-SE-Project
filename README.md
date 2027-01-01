@@ -1,6 +1,17 @@
 # ChessGame
 
-An offline Pygame desktop chess application built with python-chess. The project began as a small local chess prototype for the Fall 2026 Software Engineering course. It now has a resizable dashboard, game setup, local and computer play, clocks, saves, and match history. The broader product brief remains in progress; [known limitations](docs/KNOWN_LIMITATIONS.md) lists unfinished features.
+[![Android APK](https://github.com/ahmad-pervaiz/Chess-Game-SE-Project/actions/workflows/android.yml/badge.svg)](https://github.com/ahmad-pervaiz/Chess-Game-SE-Project/actions/workflows/android.yml)
+[![Tests](https://github.com/ahmad-pervaiz/Chess-Game-SE-Project/actions/workflows/tests.yml/badge.svg)](https://github.com/ahmad-pervaiz/Chess-Game-SE-Project/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/ahmad-pervaiz/Chess-Game-SE-Project?label=APK&color=0b6)](https://github.com/ahmad-pervaiz/Chess-Game-SE-Project/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+An offline Pygame desktop chess application built with python-chess, now
+shipping alongside an Android/Kivy build that reuses the same rule
+engine. The project began as a small local chess prototype for the Fall
+2026 Software Engineering course. It now has a resizable dashboard,
+game setup, local and computer play, clocks, saves, and match history.
+The broader product brief remains in progress; [known
+limitations](docs/KNOWN_LIMITATIONS.md) lists unfinished features.
 
 ## Current features
 
