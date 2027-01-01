@@ -516,6 +516,13 @@ class ChessRoot(BoxLayout):
         self.btn_flip.bind(on_release=lambda *_: self._flip())
         self.btn_draw.bind(on_release=lambda *_: self._draw())
         self.btn_resign.bind(on_release=lambda *_: self._resign())
+
+        # Long-press on Undo rewinds all the way to the initial position.
+        self._undo_long_press_ev = None
+        self.btn_undo.bind(
+            on_press=lambda *_: self._arm_undo_long_press(),
+            on_release=lambda *_: self._cancel_undo_long_press(),
+        )
         self.add_widget(controls)
 
         Clock.schedule_once(lambda *_: self._refresh(), 0)
@@ -576,6 +583,27 @@ class ChessRoot(BoxLayout):
     def _undo(self):
         self.game.undo()
         self._refresh()
+
+    def _arm_undo_long_press(self):
+        # Fire after ~0.6 s of holding Undo. _cancel_undo_long_press()
+        # disarms it if the user releases in time.
+        self._cancel_undo_long_press()
+        self._undo_long_press_ev = Clock.schedule_once(
+            lambda *_: self._undo_to_start(), 0.6,
+        )
+
+    def _cancel_undo_long_press(self):
+        if self._undo_long_press_ev is not None:
+            self._undo_long_press_ev.cancel()
+            self._undo_long_press_ev = None
+
+    def _undo_to_start(self):
+        self._undo_long_press_ev = None
+        undone = False
+        while self.game.undo():
+            undone = True
+        if undone:
+            self._refresh()
 
     def _flip(self):
         self.board.flipped = not self.board.flipped
