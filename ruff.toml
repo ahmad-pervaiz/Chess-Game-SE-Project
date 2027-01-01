@@ -1,0 +1,35 @@
+# Ruff config — kept minimal so the project stays approachable.
+# See https://docs.astral.sh/ruff/configuration/ for the full reference.
+
+line-length = 100
+target-version = "py310"
+
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "mobile/.buildozer",
+    "src/assets",
+    "mobile/assets",
+    "mobile/docs",
+    "**/__pycache__",
+]
+
+[lint]
+# E,F: pyflakes + pycodestyle basics; I: import sorting;
+# B: bugbear (anti-patterns); UP: pyupgrade; SIM: simplify.
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+ignore = [
+    "E501",   # line length — soft-enforced via line-length above.
+    "B008",   # function calls in argument defaults (Kivy idiom).
+    "SIM108", # ternary-instead-of-if — sometimes the if-form is clearer.
+]
+
+[lint.per-file-ignores]
+# Tests may shadow/reuse fixtures freely.
+"**/tests/**" = ["B011", "B017"]
+
+[format]
+quote-style = "double"
+indent-style = "space"

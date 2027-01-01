@@ -6,8 +6,6 @@ captured-piece accounting, draw semantics, undo).
 """
 
 import chess
-import pytest
-
 from chess_engine import ChessGame
 
 

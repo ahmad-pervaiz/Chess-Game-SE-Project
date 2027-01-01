@@ -7,20 +7,19 @@ without pulling the rest of the desktop source tree. All rule enforcement
 the ``python-chess`` library.
 """
 
-from typing import List, Optional
 
 import chess
 
 
 class ChessGame:
-    def __init__(self, fen: Optional[str] = None) -> None:
+    def __init__(self, fen: str | None = None) -> None:
         self.board: chess.Board = chess.Board(fen) if fen else chess.Board()
-        self.selected_square: Optional[chess.Square] = None
+        self.selected_square: chess.Square | None = None
         self.initial_fen = self.board.fen()
-        self.result: Optional[str] = None
-        self.termination: Optional[str] = None
-        self.last_move: Optional[chess.Move] = None
-        self.move_history: List[chess.Move] = []
+        self.result: str | None = None
+        self.termination: str | None = None
+        self.last_move: chess.Move | None = None
+        self.move_history: list[chess.Move] = []
         self.status_message = "White's turn"
         self._update_status()
 
@@ -42,10 +41,10 @@ class ChessGame:
     def is_game_over(self) -> bool:
         return self.result is not None or self.board.is_game_over(claim_draw=False)
 
-    def get_piece_at(self, square: chess.Square) -> Optional[chess.Piece]:
+    def get_piece_at(self, square: chess.Square) -> chess.Piece | None:
         return self.board.piece_at(square)
 
-    def get_legal_destinations(self, square: chess.Square) -> List[chess.Square]:
+    def get_legal_destinations(self, square: chess.Square) -> list[chess.Square]:
         if self.is_game_over:
             return []
         piece = self.board.piece_at(square)
@@ -74,7 +73,7 @@ class ChessGame:
         self,
         from_sq: chess.Square,
         to_sq: chess.Square,
-        promotion: Optional[chess.PieceType] = None,
+        promotion: chess.PieceType | None = None,
     ) -> bool:
         if self.is_game_over:
             return False
@@ -132,15 +131,15 @@ class ChessGame:
         self._update_status()
         return True
 
-    def san_history(self) -> List[str]:
+    def san_history(self) -> list[str]:
         replay = chess.Board(self.initial_fen)
-        out: List[str] = []
+        out: list[str] = []
         for mv in self.move_history:
             out.append(replay.san(mv))
             replay.push(mv)
         return out
 
-    def captured_pieces(self) -> List[chess.Piece]:
+    def captured_pieces(self) -> list[chess.Piece]:
         start_counts = {
             (chess.WHITE, chess.PAWN): 8, (chess.WHITE, chess.KNIGHT): 2,
             (chess.WHITE, chess.BISHOP): 2, (chess.WHITE, chess.ROOK): 2,
@@ -153,7 +152,7 @@ class ChessGame:
             p = self.board.piece_at(square)
             if p:
                 start_counts[(p.color, p.piece_type)] -= 1
-        captured: List[chess.Piece] = []
+        captured: list[chess.Piece] = []
         for (color, pt), missing in start_counts.items():
             for _ in range(missing):
                 captured.append(chess.Piece(pt, color))

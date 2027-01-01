@@ -9,10 +9,10 @@ stalemate, insufficient material, fifty-move rule and threefold repetition.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
-from typing import List, Optional
 
 import chess
 from kivy.app import App
@@ -104,7 +104,7 @@ class BoardWidget(Widget):
             row = 7 - rank
         return x + col * cell, y + (7 - row) * cell, cell
 
-    def _square_from_pos(self, px, py) -> Optional[int]:
+    def _square_from_pos(self, px, py) -> int | None:
         """Map a Kivy pixel coordinate to a chess square index, honoring flip.
 
         In the not-flipped view white sits at the bottom, so the bottom row
@@ -581,10 +581,8 @@ class ChessRoot(BoxLayout):
         if app is not None:
             save_path = getattr(app, "_save_path", None)
             if callable(save_path):
-                try:
+                with contextlib.suppress(OSError):
                     os.remove(save_path())
-                except OSError:
-                    pass
 
     def _undo(self):
         self.game.undo()
@@ -651,7 +649,7 @@ class ChessRoot(BoxLayout):
         self.cap_bottom.set_pieces(by_white)   # bottom shows what White has taken
         # Move list as "1. e4 e5  2. Nf3 Nc6 ..."
         sans = g.san_history()
-        parts: List[str] = []
+        parts: list[str] = []
         for i in range(0, len(sans), 2):
             no = i // 2 + 1
             white = sans[i]
@@ -698,12 +696,12 @@ class ChessApp(App):
     def _save_path(self) -> str:
         return os.path.join(self.user_data_dir, SAVE_FILENAME)
 
-    def _restore_state(self, root: "ChessRoot") -> None:
+    def _restore_state(self, root: ChessRoot) -> None:
         path = self._save_path()
         if not os.path.exists(path):
             return
         try:
-            with open(path, "r", encoding="utf-8") as fh:
+            with open(path, encoding="utf-8") as fh:
                 payload = json.load(fh)
         except (OSError, ValueError):
             return
