@@ -51,7 +51,20 @@ The original `.venv/bin/pytest` launcher in this checkout points to an old direc
 
 An Android/Kivy variant of the game lives under [`mobile/`](mobile/). It
 reuses `python-chess` for full rule enforcement and is packaged with
-Buildozer:
+Buildozer.
+
+**Download the latest APK** (no build needed):
+[Release v1.1.0](https://github.com/ahmad-pervaiz/Chess-Game-SE-Project/releases/tag/v1.1.0)
+ships a universal debug APK supporting `arm64-v8a` and `armeabi-v7a`.
+
+To install on an Android phone:
+1. Open the release link in the phone's browser.
+2. Download `chessgame-1.0-arm64-v8a_armeabi-v7a-debug.apk`.
+3. Tap the file to install — allow "install from unknown sources" on
+   the first install.
+4. Launch **Chess Game** from the app drawer.
+
+To build the APK yourself:
 
 ```bash
 cd mobile
