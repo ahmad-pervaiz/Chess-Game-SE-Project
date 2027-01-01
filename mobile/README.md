@@ -87,3 +87,29 @@ from unknown sources).
 
 Pawn promotion opens a modal picker (Queen / Rook / Bishop / Knight).
 Game-over conditions open a summary modal with a *New Game* button.
+
+## UX details
+
+**Selecting and moving.** Tap a piece of the side to move; its square
+lights up in gold. Legal destinations appear as green dots for empty
+squares and red rings for captures. Tap a highlighted square to move,
+tap the selected piece to deselect, or tap another friendly piece to
+change the selection.
+
+**Pawn promotion.** When a pawn reaches the back rank the board freezes
+and a modal slides up with four piece images (Queen, Rook, Bishop,
+Knight). Tap one to promote and the game continues. There is no
+"auto-queen" shortcut — promotion is always explicit.
+
+**Check, draw and resignation.**
+- A king in check glows red so the side to move sees the threat
+  immediately.
+- *Draw* ends the game as agreed when both players are human. If the
+  position allows a threefold-repetition or fifty-move claim, the same
+  button claims it with the correct termination code.
+- *Resign* ends the game for the side to move; the other side wins.
+
+**Game over modal.** Whether the game ends by checkmate, stalemate,
+agreement, resignation, or insufficient material, a single modal appears
+with the result and a *New Game* button. The current game is preserved
+on the board behind the modal until a new game starts.
