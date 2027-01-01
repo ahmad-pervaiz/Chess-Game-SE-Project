@@ -77,6 +77,28 @@ jobs:
         run: |
           yes | buildozer -v android debug
 
+      # Release-signed APK is only built when the user has provisioned a
+      # keystore and passwords as GitHub Secrets (ANDROID_KEYSTORE_B64,
+      # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD).
+      # On forks or pushes without those secrets the step is skipped
+      # silently — the debug APK above is still produced.
+      - name: Build release-signed APK (if keystore secret is set)
+        if: env.ANDROID_KEYSTORE_B64 != ''
+        working-directory: mobile
+        env:
+          ANDROID_KEYSTORE_B64:      ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS:         ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Decode the base64 keystore into a file buildozer can find.
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > release.keystore
+          export P4A_RELEASE_KEYSTORE=$(pwd)/release.keystore
+          export P4A_RELEASE_KEYSTORE_PASSWD="$ANDROID_KEYSTORE_PASSWORD"
+          export P4A_RELEASE_KEYALIAS_PASSWD="$ANDROID_KEY_PASSWORD"
+          export P4A_RELEASE_KEYALIAS="$ANDROID_KEY_ALIAS"
+          yes | buildozer -v android release
+
       - name: Locate the built APK
         id: apk
         working-directory: mobile
