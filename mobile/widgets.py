@@ -63,6 +63,6 @@ class FlatButton(Button):
     def _pressed(self, _widget, state):
         if state == "down":
             base = THEME["danger"] if self._danger else THEME["accent"]
-            self._color.rgba = (base[0], base[1], base[2], 0.85)
+            self._color.rgba = (base[0], base[1], base[2], THEME["press_alpha"])
         else:
             self._color.rgba = self._bg

@@ -22,4 +22,9 @@ THEME = {
     "capture_ring":  (0.86, 0.33, 0.33, 0.70),
     "check":         (0.90, 0.25, 0.25, 0.55),
     "border":        (0.08, 0.08, 0.09, 1),
+    # Interaction feedback constants (alpha values used by widgets.py and
+    # the promotion modal). Keeping them here means the whole app can be
+    # re-skinned by editing a single file.
+    "press_alpha":     0.85,
+    "overlay_alpha":   0.08,
 }

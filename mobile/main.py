@@ -286,9 +286,11 @@ class PromotionPopup(ModalView):
             )
             btn_wrap.add_widget(img)
             # Transparent button sits on top for touch
-            overlay = Button(background_normal="", background_down="",
-                             background_color=(1, 1, 1, 0.08),
-                             text="", size_hint=(1, 1))
+            overlay = Button(
+                background_normal="", background_down="",
+                background_color=(1, 1, 1, THEME["overlay_alpha"]),
+                text="", size_hint=(1, 1),
+            )
             overlay.bind(on_release=lambda _b, pt=piece_type: self._pick(pt))
             btn_wrap.add_widget(overlay)
             row.add_widget(btn_wrap)
