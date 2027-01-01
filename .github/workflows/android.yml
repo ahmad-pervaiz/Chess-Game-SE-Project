@@ -50,16 +50,16 @@ jobs:
           # RC) and fails with "Aidl not found". 1.5.0 honours the spec's
           # android.build_tools_version.
           #
-          # python-for-android is pinned to 2023.9.7: newer releases
+          # python-for-android is pinned to 2023.9.16: newer releases
           # (including 2024.1.21, tested in run 53097637609) build Python
           # 3.14 for the target, whose venv pip has a broken internal
           # import (capture_logging missing from pip._internal.utils.logging)
           # that makes the project install stage crash at the very end of
-          # the build. 2023.9.7 still targets Python 3.11.
+          # the build. 2023.9.16 still targets Python 3.11.
           python -m pip install \
             "buildozer==1.5.0" \
             "cython==0.29.37" \
-            "python-for-android==2023.9.7"
+            "python-for-android==2023.9.16"
 
       # Caching keeps the SDK/NDK/p4a distributions around between runs.
       - name: Cache Buildozer SDK/NDK and p4a build tree
