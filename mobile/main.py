@@ -17,9 +17,9 @@ import chess
 from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
-from kivy.graphics import Color, Ellipse, Line, Rectangle, RoundedRectangle
+from kivy.graphics import Color, Ellipse, Line, Rectangle
 from kivy.metrics import dp, sp
-from kivy.properties import BooleanProperty, NumericProperty, ObjectProperty
+from kivy.properties import BooleanProperty
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.image import Image
@@ -33,32 +33,12 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from chess_engine import ChessGame  # noqa: E402
+from theme import THEME  # noqa: E402
+from widgets import FlatButton, RoundedPanel  # noqa: E402
 
-
-# ---------------------------------------------------------------------------
-# Theme
-# ---------------------------------------------------------------------------
-THEME = {
-    "bg":            (0.09, 0.10, 0.12, 1),
-    "panel":         (0.14, 0.15, 0.18, 1),
-    "panel_soft":    (0.18, 0.19, 0.23, 1),
-    "text":          (0.95, 0.96, 0.98, 1),
-    "muted":         (0.68, 0.70, 0.75, 1),
-    "accent":        (0.47, 0.72, 0.36, 1),
-    "accent_soft":   (0.47, 0.72, 0.36, 0.35),
-    "danger":        (0.86, 0.33, 0.33, 1),
-    "warning":       (0.95, 0.70, 0.25, 1),
-    "light_sq":      (0.92, 0.86, 0.73, 1),   # warm cream
-    "dark_sq":       (0.46, 0.33, 0.24, 1),   # walnut
-    "sel":           (0.98, 0.84, 0.32, 0.55),
-    "last_move":     (0.95, 0.80, 0.30, 0.38),
-    "legal_dot":     (0.17, 0.45, 0.17, 0.55),
-    "capture_ring":  (0.86, 0.33, 0.33, 0.70),
-    "check":         (0.90, 0.25, 0.25, 0.55),
-    "border":        (0.08, 0.08, 0.09, 1),
-}
-
-ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "pieces")
+ASSETS_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "assets", "pieces"
+)
 
 PIECE_FILES = {
     (chess.WHITE, chess.PAWN):   "wP.png",
@@ -78,63 +58,6 @@ PIECE_FILES = {
 
 def piece_source(piece: chess.Piece) -> str:
     return os.path.join(ASSETS_DIR, PIECE_FILES[(piece.color, piece.piece_type)])
-
-
-# ---------------------------------------------------------------------------
-# UI primitives
-# ---------------------------------------------------------------------------
-class RoundedPanel(BoxLayout):
-    """A BoxLayout with a soft rounded fill, used for cards and bars."""
-
-    def __init__(self, fill=THEME["panel"], radius=dp(14), **kwargs):
-        super().__init__(**kwargs)
-        self._fill = fill
-        self._radius = radius
-        with self.canvas.before:
-            self._color = Color(*fill)
-            self._rect = RoundedRectangle(pos=self.pos, size=self.size,
-                                          radius=[radius])
-        self.bind(pos=self._sync, size=self._sync)
-
-    def _sync(self, *_):
-        self._rect.pos = self.pos
-        self._rect.size = self.size
-
-
-class FlatButton(Button):
-    """A flat, minimal button sized for touch."""
-
-    def __init__(self, label: str, *, danger: bool = False, **kwargs):
-        super().__init__(
-            text=label,
-            background_normal="",
-            background_down="",
-            background_color=(0, 0, 0, 0),
-            color=THEME["text"],
-            font_size=sp(15),
-            bold=True,
-            size_hint_y=None,
-            height=dp(44),
-            **kwargs,
-        )
-        self._danger = danger
-        self._bg = THEME["danger"] if danger else THEME["panel_soft"]
-        with self.canvas.before:
-            self._color = Color(*self._bg)
-            self._rect = RoundedRectangle(pos=self.pos, size=self.size,
-                                          radius=[dp(10)])
-        self.bind(pos=self._sync, size=self._sync, state=self._pressed)
-
-    def _sync(self, *_):
-        self._rect.pos = self.pos
-        self._rect.size = self.size
-
-    def _pressed(self, _widget, state):
-        if state == "down":
-            base = THEME["danger"] if self._danger else THEME["accent"]
-            self._color.rgba = (base[0], base[1], base[2], 0.85)
-        else:
-            self._color.rgba = self._bg
 
 
 # ---------------------------------------------------------------------------
