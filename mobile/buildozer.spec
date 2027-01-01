@@ -50,6 +50,15 @@ android.build_tools_version = 34.0.0
 # builds (GitHub Actions) and harmless on local builds.
 android.accept_sdk_license = True
 
+# Pin the python-for-android checkout that Buildozer clones before every
+# build. Without this, Buildozer ignores any pip-installed p4a version and
+# clones master from GitHub, which currently targets Python 3.14 for the
+# device and crashes during the project-install stage on a broken pip
+# (cannot import capture_logging from pip._internal.utils.logging). The
+# v2023.9.16 tag still builds Python 3.11 for the device, where the pip
+# chain works.
+p4a.branch = v2023.9.16
+
 # Disable logcat spam filter so build errors are visible.
 android.logcat_filters = *:S python:D
 
