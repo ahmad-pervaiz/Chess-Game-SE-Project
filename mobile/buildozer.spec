@@ -57,7 +57,7 @@ android.accept_sdk_license = True
 # (cannot import capture_logging from pip._internal.utils.logging). The
 # v2023.9.16 tag still builds Python 3.11 for the device, where the pip
 # chain works.
-p4a.branch = v2023.9.16
+p4a.branch = v2023.09.16
 
 # Disable logcat spam filter so build errors are visible.
 android.logcat_filters = *:S python:D
