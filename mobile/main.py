@@ -70,13 +70,18 @@ class BoardWidget(Widget):
     """
 
     flipped = BooleanProperty(False)
+    show_legal_moves = BooleanProperty(True)
+    show_coords = BooleanProperty(True)
 
     def __init__(self, game: ChessGame, on_tap, **kwargs):
         super().__init__(**kwargs)
         self.game = game
         self.on_tap = on_tap
         self._piece_images: dict = {}
-        self.bind(pos=self._redraw, size=self._redraw, flipped=self._redraw)
+        self.bind(
+            pos=self._redraw, size=self._redraw, flipped=self._redraw,
+            show_legal_moves=self._redraw, show_coords=self._redraw,
+        )
 
     # --- geometry -------------------------------------------------------
     def _board_rect(self):
@@ -163,19 +168,27 @@ class BoardWidget(Widget):
             sx, sy, c = self._square_rect(sel)
             Color(*THEME["sel"])
             Rectangle(pos=(sx, sy), size=(c, c))
-            for dest in g.get_legal_destinations(sel):
-                dx, dy, dc = self._square_rect(dest)
-                target_piece = g.board.piece_at(dest)
-                if target_piece is not None:
-                    # Capture: ring the square
-                    Color(*THEME["capture_ring"])
-                    Line(rectangle=(dx + dp(2), dy + dp(2),
-                                    dc - dp(4), dc - dp(4)), width=dp(2.4))
-                else:
-                    Color(*THEME["legal_dot"])
-                    r = dc * 0.18
-                    Ellipse(pos=(dx + dc / 2 - r, dy + dc / 2 - r),
-                            size=(r * 2, r * 2))
+            if self.show_legal_moves:
+                for dest in g.get_legal_destinations(sel):
+                    dx, dy, dc = self._square_rect(dest)
+                    target_piece = g.board.piece_at(dest)
+                    if target_piece is not None:
+                        # Capture: ring the square
+                        Color(*THEME["capture_ring"])
+                        Line(
+                            rectangle=(
+                                dx + dp(2), dy + dp(2),
+                                dc - dp(4), dc - dp(4),
+                            ),
+                            width=dp(2.4),
+                        )
+                    else:
+                        Color(*THEME["legal_dot"])
+                        r = dc * 0.18
+                        Ellipse(
+                            pos=(dx + dc / 2 - r, dy + dc / 2 - r),
+                            size=(r * 2, r * 2),
+                        )
 
     def _draw_pieces(self):
         for square in chess.SQUARES:
@@ -196,6 +209,8 @@ class BoardWidget(Widget):
             self.add_widget(img)
 
     def _draw_coords(self):
+        if not self.show_coords:
+            return
         x, y, side = self._board_rect()
         cell = side / 8
         files = "abcdefgh"
@@ -278,6 +293,64 @@ class PromotionPopup(ModalView):
     def _pick(self, piece_type: int):
         self.dismiss()
         self.on_choice(piece_type)
+
+
+class SettingsPopup(ModalView):
+    """Lightweight settings sheet with per-board toggles."""
+
+    def __init__(self, board, **kwargs):
+        super().__init__(
+            size_hint=(None, None),
+            size=(dp(320), dp(220)),
+            background_color=(0, 0, 0, 0),
+            auto_dismiss=True,
+            **kwargs,
+        )
+        root = RoundedPanel(
+            orientation="vertical", padding=dp(16), spacing=dp(10),
+            fill=THEME["panel"],
+        )
+        root.add_widget(Label(
+            text="[b]Settings[/b]", markup=True, color=THEME["text"],
+            font_size=sp(18), size_hint_y=None, height=dp(28),
+            halign="left", valign="middle",
+        ))
+
+        def _row(label_text, initial, on_change):
+            row = BoxLayout(
+                orientation="horizontal", size_hint_y=None, height=dp(40),
+            )
+            lbl = Label(
+                text=label_text, color=THEME["text"], font_size=sp(14),
+                halign="left", valign="middle",
+            )
+            lbl.bind(size=lambda w, *_: setattr(w, "text_size", w.size))
+            btn = FlatButton("On" if initial else "Off")
+
+            def _toggle(*_):
+                new_val = btn.text == "Off"
+                btn.text = "On" if new_val else "Off"
+                on_change(new_val)
+
+            btn.bind(on_release=_toggle)
+            btn.size_hint_x = None
+            btn.width = dp(70)
+            row.add_widget(lbl)
+            row.add_widget(btn)
+            return row
+
+        root.add_widget(_row(
+            "Show legal move dots", board.show_legal_moves,
+            lambda v: setattr(board, "show_legal_moves", v),
+        ))
+        root.add_widget(_row(
+            "Show file / rank coordinates", board.show_coords,
+            lambda v: setattr(board, "show_coords", v),
+        ))
+        close = FlatButton("Close")
+        close.bind(on_release=lambda *_: self.dismiss())
+        root.add_widget(close)
+        self.add_widget(root)
 
 
 class GameOverPopup(ModalView):
@@ -368,8 +441,14 @@ class ChessRoot(BoxLayout):
             halign="right", valign="middle",
         )
         self.turn_label.bind(size=lambda w, *_: setattr(w, "text_size", w.size))
+        self.settings_btn = FlatButton("Settings")
+        self.settings_btn.size_hint = (None, None)
+        self.settings_btn.width = dp(90)
+        self.settings_btn.height = dp(36)
+        self.settings_btn.bind(on_release=lambda *_: self._open_settings())
         self.top_bar.add_widget(title)
         self.top_bar.add_widget(self.turn_label)
+        self.top_bar.add_widget(self.settings_btn)
         self.add_widget(self.top_bar)
 
         # Captured strip (black pieces white has captured)
@@ -491,6 +570,9 @@ class ChessRoot(BoxLayout):
 
     def _flip(self):
         self.board.flipped = not self.board.flipped
+
+    def _open_settings(self):
+        SettingsPopup(self.board).open()
 
     def _draw(self):
         if self.game.claim_draw() or self.game.offer_draw():
