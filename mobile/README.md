@@ -61,6 +61,35 @@ The first build downloads the Android SDK, NDK and all python-for-android
 recipes; expect 15–30 minutes. Subsequent builds are incremental and take
 ~1 minute.
 
+### How the CI build works
+
+The workflow at `.github/workflows/android.yml` mirrors the local build
+but runs on a pinned Ubuntu 22.04 runner. Each stage exists for a
+specific reason:
+
+1. **Check out the repository** — standard `actions/checkout@v4`.
+2. **Set up Python 3.11** — p4a's build scripts run on host Python.
+   3.11 matches the image's native tooling and avoids `setuptools`
+   regressions from Python 3.12+.
+3. **Set up JDK 17** — python-for-android's bootstrap uses Gradle,
+   which requires JDK 17 from Android SDK 33+.
+4. **Install Buildozer system dependencies** — build tools for libffi,
+   openssl, ncurses etc.; `libtool-bin` / `automake` fix the legacy
+   libffi autoreconf.
+5. **Install Buildozer and Cython** — Buildozer 1.5.0 (1.6.0 ships
+   with a broken `build-tools;38.0.0rc2` default); Cython 0.29.37
+   (Python recipes still require Cython < 3).
+6. **Cache** `~/.buildozer` and `mobile/.buildozer` — NDK, SDK and
+   recipe build trees. Warm cache shaves ~20 minutes off re-runs.
+7. **Build debug APK** — runs `yes | buildozer -v android debug`.
+   Buildozer honours `p4a.branch = v2023.09.16` in the spec so the
+   cross-compiled device Python is 3.11.
+8. **Locate the built APK** — picks up `mobile/bin/*.apk`.
+9. **Upload APK as workflow artifact** — 30-day retention.
+10. **Attach APK to the GitHub Release** — on tag pushes only,
+    `softprops/action-gh-release@v2` creates the release and attaches
+    the APK.
+
 ### Install on a device
 
 With USB debugging enabled on the phone and `adb` installed:
